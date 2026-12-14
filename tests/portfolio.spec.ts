@@ -350,6 +350,63 @@ test("ships nothing from draft studio posts", () => {
   for (const title of titles) expect(text).not.toContain(title);
 });
 
+test("renders the Halo post with every figure mounted and working", async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/studio/halo-nemotron");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Training Nemotron 3.5 Lightning 4.26x faster on Halo");
+  await expect(page.locator("h2#summary")).toBeVisible();
+  await expect(page.locator("h3#c-full-disclosure")).toBeVisible();
+
+  // Every marker in the post resolves to a figure that drew something.
+  const source = readFileSync("content/blog/halo-nemotron.md", "utf8");
+  const markers = [...source.matchAll(/^<!-- figure:([\w-]+) -->$/gm)].map((match) => match[1]);
+  expect(markers.length).toBeGreaterThan(30);
+  const figures = page.locator(".larris-embed[data-figure]");
+  await expect(figures).toHaveCount(markers.length);
+  expect(await figures.evaluateAll((elements) => elements.map((element) => element.getAttribute("data-figure")))).toEqual(markers);
+  await expect(page.getByText(/^Unknown figure/)).toHaveCount(0);
+  const empty = await figures.evaluateAll((elements) =>
+    elements.filter((element) => element.getBoundingClientRect().height < 20).map((element) => element.getAttribute("data-figure")),
+  );
+  expect(empty).toEqual([]);
+
+  // A before/after timeline scrubs by keyboard.
+  const scrubber = page.locator('[data-figure="method-moe"] [role="slider"]');
+  await scrubber.scrollIntoViewIfNeeded();
+  await scrubber.focus();
+  for (let i = 0; i < 21; i++) await scrubber.press("ArrowRight");
+  await expect(scrubber).toHaveAttribute("aria-valuenow", "100");
+
+  // The MXFP8 explorer follows the chosen point.
+  const mxfp8 = page.locator('[data-figure="method-mxfp8-points"]');
+  await mxfp8.getByRole("radio", { name: /1k\s*×\s*1$/ }).click();
+  await expect(mxfp8).toContainText("0 of 52 layers run an MXFP8 path");
+  await mxfp8.getByRole("radio", { name: /8k\s*×\s*6/ }).click();
+  await expect(mxfp8).toContainText("50 of 52 layers run an MXFP8 path");
+
+  // A note behind a phrase opens on hover, or on tap on a phone.
+  const note = page.locator('.larris-note[data-note="router-ops"]');
+  await note.scrollIntoViewIfNeeded();
+  if (testInfo.project.name.startsWith("mobile")) await note.tap();
+  else await note.hover();
+  await expect(page.getByRole("tooltip")).toContainText("Multiply by the 2.5 scaling factor");
+  await expect(note).toHaveAttribute("aria-expanded", "true");
+
+  // The page never scrolls sideways.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("lists the Halo post in the studio", async ({ page }) => {
+  await page.goto("/studio");
+  await expect(page.locator('a[href="/studio/halo-nemotron"]')).toContainText("Training Nemotron 3.5 Lightning 4.26x faster on Halo");
+});
+
 for (const viewport of [null, { width: 744, height: 1133 }]) {
   test(`keeps the floating nav visible and on top of the whole home page${viewport ? " on a tablet" : ""}`, async ({ page }) => {
     if (viewport) {

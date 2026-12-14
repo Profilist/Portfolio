@@ -1,4 +1,4 @@
-import { Marked, type Tokens } from "marked";
+import { Marked, type Token, type Tokens } from "marked";
 
 /**
  * Studio posts are Markdown files in `content/blog/<slug>.md` with a small
@@ -25,6 +25,16 @@ import { Marked, type Tokens } from "marked";
  * Images go beside the post in `content/blog/<slug>/` and are referenced
  * relative to it (`figures/2_test.png`), in the body and in `cover`.
  *
+ * Interactive figures are React components. A marker on a line of its own
+ * places one, by its name in the post's registry (components/blog/embeds.ts):
+ *
+ *   <!-- figure:results-points -->
+ *
+ * and a link to `#note:<id>` marks a phrase with a note from the same
+ * registry, shown on hover, focus or tap:
+ *
+ *   [the router's casts, GEMM and 8 small ops](#note:router-ops)
+ *
  * Drafts render in `vite dev` and are left out of production builds entirely:
  * their text never reaches the bundle.
  */
@@ -40,6 +50,9 @@ export interface PostLink {
   href: string;
 }
 
+/** The body in order: rendered Markdown, and the interactive figures placed between it. */
+export type PostSegment = { kind: "html"; html: string } | { kind: "figure"; name: string };
+
 export interface Post {
   slug: string;
   title: string;
@@ -53,6 +66,8 @@ export interface Post {
   links: PostLink[];
   draft: boolean;
   html: string;
+  /** The same body split at figure markers; a post without any is one html segment. */
+  segments: PostSegment[];
   toc: TocEntry[];
 }
 
@@ -145,6 +160,13 @@ export function figureMediaHtml(src: string, alt: string) {
   );
 }
 
+/** Tables scroll sideways inside their own box, so a wide one never widens the page on a phone. */
+function scrollTables(html: string) {
+  return html.replace(/<table>/g, '<div class="larris-table"><table>').replace(/<\/table>/g, "</table></div>");
+}
+
+const FIGURE_MARKER = /^\s*<!--\s*figure:([\w-]+)\s*-->\s*$/;
+
 function render(slug: string, body: string) {
   const toc: TocEntry[] = [];
   const used = new Map<string, number>();
@@ -161,6 +183,11 @@ function render(slug: string, body: string) {
         if (depth === 2 || depth === 3) toc.push({ id, text: plainText(html), depth });
         return `<h${depth} id="${id}">${html}</h${depth}>\n`;
       },
+      link({ href, tokens }) {
+        const note = /^#note:([\w-]+)$/.exec(href);
+        if (!note) return false;
+        return `<span class="larris-note" data-note="${note[1]}" role="button" tabindex="0">${this.parser.parseInline(tokens)}</span>`;
+      },
       paragraph({ tokens }) {
         const only = tokens.filter((token) => !(token.type === "text" && !token.raw.trim()));
         if (only.length !== 1 || only[0].type !== "image") return false;
@@ -173,12 +200,30 @@ function render(slug: string, body: string) {
   });
 
   const tokens = marked.lexer(body);
-  const html = marked.parser(tokens);
+
+  // Split at top-level figure markers, parsing each stretch between them once (the heading renderer counts ids).
+  // Reference links are already resolved by the lexer, so a stretch parses on its own.
+  const segments: PostSegment[] = [];
+  let chunk: Token[] = [];
+  const flush = () => {
+    if (chunk.some((token) => token.type !== "space")) segments.push({ kind: "html", html: scrollTables(marked.parser(chunk)) });
+    chunk = [];
+  };
+  for (const token of tokens) {
+    const marker = token.type === "html" ? FIGURE_MARKER.exec(token.raw) : null;
+    if (marker) {
+      flush();
+      segments.push({ kind: "figure", name: marker[1] });
+    } else chunk.push(token);
+  }
+  flush();
+
   const firstBlock = tokens.find((token) => token.type !== "space");
   if (firstBlock && firstBlock.type !== "heading") {
     toc.unshift({ id: "introduction", text: "Introduction", depth: 2 });
   }
-  return { html, toc };
+  const html = segments.map((s) => (s.kind === "html" ? s.html : `<!-- figure:${s.name} -->\n`)).join("");
+  return { html, segments, toc };
 }
 
 function toPost(path: string, raw: string): Post {

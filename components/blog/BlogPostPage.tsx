@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Byline, Cover, ResourceLinks, TableOfContents } from "@/components/blog/BlogParts";
+import { PostBody } from "@/components/blog/PostBody";
 import { ThemeToggle } from "@/components/larris/theme-toggle";
 import type { Post } from "@/lib/blog";
 import { formatLongDate } from "@/lib/blog";
@@ -43,7 +44,7 @@ export default function BlogPostPage({ post, newer, older }: BlogPostPageProps) 
               </div>
             </aside>
           )}
-          <div id="introduction" className="larris-prose xl:col-start-2" dangerouslySetInnerHTML={{ __html: post.html }} />
+          <PostBody post={post} className="xl:col-start-2" />
         </div>
       </article>
 

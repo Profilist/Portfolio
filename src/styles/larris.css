@@ -35,6 +35,7 @@
 
   --v-warning-soft: #f8eccb;
   --v-warning-ink: #7a5a0e;
+  --v-success: #18a45a;
 
   --v-tint-ochre: #e8d29a;  --v-tint-ochre-ink: #594b2f;
   --v-tint-sky:   #cbdce5;  --v-tint-sky-ink:   #354e61;
@@ -73,6 +74,7 @@
 
   --v-warning-soft: #3a2f12;
   --v-warning-ink: #f0cf7a;
+  --v-success: #3ccb7a;
 
   --v-shadow-ink: 0 0 0;
   --v-shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.07);
@@ -105,6 +107,7 @@
   --color-blue-ink: var(--v-accent-ink);
   --color-warning-soft: var(--v-warning-soft);
   --color-warning-ink: var(--v-warning-ink);
+  --color-success: var(--v-success);
   --color-ochre-mark: color-mix(in srgb, var(--v-tint-ochre-ink) 45%, var(--v-tint-ochre));
   --color-sky-mark:   color-mix(in srgb, var(--v-tint-sky-ink) 45%, var(--v-tint-sky));
   --color-sage-mark:  color-mix(in srgb, var(--v-tint-sage-ink) 45%, var(--v-tint-sage));
@@ -215,8 +218,9 @@ html:has(.larris) { scroll-behavior: smooth; }
 .larris-prose h3 { font-size: 17px; line-height: 26px; margin-top: 2em; }
 .larris-prose h4 { font-size: 15px; line-height: 24px; margin-top: 1.75em; }
 .larris-prose :is(h2, h3, h4) + * { margin-top: 0.6em; }
-/* A post that opens on a heading starts flush with the contents rail beside it. */
-.larris-prose > :first-child { margin-top: 0; }
+/* A post that opens on a heading starts flush with the contents rail beside it. Prose that resumes after an
+   interactive figure keeps its heading's space above. */
+.larris-prose:not(.larris-embed + *) > :first-child { margin-top: 0; }
 .larris-prose a {
   color: inherit;
   text-decoration: underline;
@@ -323,5 +327,39 @@ html:has(.larris) { scroll-behavior: smooth; }
   font-variant-numeric: tabular-nums;
   border-collapse: collapse;
 }
+/* Its box takes the table's type size, so the space above it in ems stays what it was on the table. */
+.larris-table { overflow-x: auto; font-size: 13px; line-height: 20px; }
 .larris-prose :is(th, td) { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--v-line); text-align: left; }
 .larris-prose th { font-weight: 600; color: var(--v-ink-2); }
+
+/* ── 7. Interactive figures in a post (components/blog/PostBody.tsx) ─────── */
+/* A figure sits between stretches of prose, outside .larris-prose so the document styles never reach it. */
+.larris-embed { font-family: var(--font-sans); }
+
+/* A phrase with a note behind it: dotted underline, the note on hover, focus or tap. */
+.larris-note {
+  cursor: default;
+  text-decoration: underline dotted var(--v-ink-4);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  border-radius: 2px;
+}
+.larris-note:hover,
+.larris-note[aria-expanded="true"] { text-decoration-color: var(--v-ink-3); }
+
+/* Popovers grow from their anchor: scale 0.95 and fade, 150ms. */
+@keyframes larris-pop-in { from { opacity: 0; transform: scale(0.95); } }
+.larris-pop { animation: larris-pop-in 150ms var(--ease-out); }
+
+/* Diagram fills the tokens don't have: hatching for time spent waiting. */
+.hatch-faint {
+  background-image: repeating-linear-gradient(135deg, var(--color-line-strong) 0 1px, transparent 1px 4px);
+}
+.hatch-strong {
+  background-image: repeating-linear-gradient(135deg, var(--color-ink-3) 0 1.5px, transparent 1.5px 4px);
+}
+
+/* The Mamba state carried chunk to chunk in the architecture overview, looping gently while in view. */
+@keyframes arch-carry { 0% { left: 0%; opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+.arch-carry { left: 0%; animation: arch-carry 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { .arch-carry { animation: none; left: 100%; } }
