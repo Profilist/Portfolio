@@ -122,7 +122,7 @@ export default function RecentProjects() {
                       alt={proj.alt} 
                       width={320} 
                       height={320} 
-                      className="object-contain w-20 h-20" 
+                      className={`object-contain w-20 h-20 ${proj.iconClassName ?? ""}`} 
                     />
                   </motion.div>
                   <h3 className="font-instrument text-4xl text-center mb-2">{proj.name}</h3>
@@ -155,10 +155,10 @@ export default function RecentProjects() {
                     alt={proj.alt} 
                     width={320} 
                     height={320} 
-                    className="object-contain w-24 h-24 md:w-28 md:h-28" 
+                    className={`object-contain w-24 h-24 md:w-28 md:h-28 ${proj.iconClassName ?? ""}`} 
                   />
                 </motion.div>
-                <span className="mt-3 px-4 py-1 bg-[#E5E5E5] text-base rounded-full font-medium">
+                <span className="mt-3 px-4 py-1 bg-[#E5E5E5] text-base rounded-full font-medium whitespace-nowrap">
                   {proj.name}
                 </span>
               </motion.div>

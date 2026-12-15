@@ -1,3 +1,4 @@
+import haloVideo from "@/src/assets/videos/halo.mp4?url";
 import lifeosVideo from "@/src/assets/videos/lifeos.mp4?url";
 import offTheHookVideo from "@/src/assets/videos/offthehook.mp4?url";
 import onTheDotVideo from "@/src/assets/videos/onthedot.mp4?url";
@@ -5,6 +6,7 @@ import pmoVideo from "@/src/assets/videos/pmo.mp4?url";
 import pokestratorVideo from "@/src/assets/videos/pokestrator_demo.mp4?url";
 import tidesVideo from "@/src/assets/videos/tides.mp4?url";
 import yoloVideo from "@/src/assets/videos/yolo.mp4?url";
+import haloPoster from "@/src/assets/video-posters/halo.jpg?url";
 import lifeosPoster from "@/src/assets/video-posters/lifeos.jpg?url";
 import offTheHookPoster from "@/src/assets/video-posters/offthehook.jpg?url";
 import onTheDotPoster from "@/src/assets/video-posters/onthedot.jpg?url";
@@ -51,11 +53,16 @@ export interface ProjectRecord {
   href: string;
   previewImages?: ProjectPreviewImage[];
   featureOnHome?: boolean;
+  /** The label on the home page; defaults to the title in lowercase. */
+  homeName?: string;
+  /** Extra classes for the icon, e.g. rounding a logo that fills its tile. */
+  iconClassName?: string;
 }
 
 export interface Project {
   name: string;
   image: string;
+  iconClassName?: string;
   alt: string;
   description: string;
   href: string;
@@ -65,6 +72,26 @@ export interface Project {
 }
 
 export const projectCatalog: ProjectRecord[] = [
+  {
+    title: "SFT optimization",
+    description: "Training Nemotron 3.5 Lightning 4.26x faster on Halo",
+    links: {
+      github: "https://github.com/Profilist/halo/tree/opt-nemotron",
+      demo: "/studio/halo-nemotron",
+    },
+    techStack: [{ name: "Python", icon: "/tech/python.svg" }],
+    demo: {
+      type: "video",
+      url: haloVideo,
+      poster: haloPoster,
+    },
+    image: "/projects/halo.png",
+    alt: "Halo logo",
+    href: "/studio/halo-nemotron",
+    featureOnHome: true,
+    homeName: "SFT optimization",
+    iconClassName: "rounded-2xl",
+  },
   {
     title: "Pokestrator",
     description: "A self-improving agent that builds its own tools to solve limitations",
@@ -111,7 +138,7 @@ export const projectCatalog: ProjectRecord[] = [
     image: "/projects/tides.png",
     alt: "tides",
     href: "https://github.com/Profilist/tides",
-    featureOnHome: true,
+    featureOnHome: false,
   },
   {
     title: "pmo",
@@ -285,8 +312,9 @@ export const projectCatalog: ProjectRecord[] = [
 export const projects: Project[] = projectCatalog
   .filter((project) => project.featureOnHome)
   .map((project) => ({
-    name: project.title.toLowerCase(),
+    name: project.homeName ?? project.title.toLowerCase(),
     image: project.image,
+    iconClassName: project.iconClassName,
     alt: project.alt,
     description: project.description,
     href: project.href,

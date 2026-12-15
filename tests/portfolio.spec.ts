@@ -293,7 +293,7 @@ test("crossfades postcards without transforms when reduced motion is enabled", a
 test("keeps the projects page media lazy outside the near viewport", async ({ page }) => {
   await page.goto("/projects");
   const videos = page.locator("video");
-  await expect(videos).toHaveCount(7);
+  await expect(videos).toHaveCount(8);
 
   await expect.poll(() => videos.first().getAttribute("preload")).toBe("auto");
   await expect.poll(() => videos.last().getAttribute("preload")).toBe("none");
