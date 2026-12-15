@@ -6,7 +6,7 @@ cover: figures/cover.png
 coverAlt: Tokens/s per GPU on 8x B200 at each of the 11 benchmark points, base as a hollow ring and ours as a blue dot. Ours is 3.57x to 5.58x faster, reaching about 52k tokens/s per GPU at the largest batches against the base's 11k to 12k.
 coverCaption: Speedup over the base at each of the 11 benchmark points.
 preview: figures/preview.png
-links: [GitHub | https://github.com/Profilist/halo/tree/opt-nemotron, Modal jobs | https://github.com/Profilist/halo-nemotron-modal, Trajectories | https://huggingface.co/datasets/LarrisX/halo-nemotron-trajectories]
+links: [GitHub | https://github.com/Profilist/halo/tree/opt-nemotron, Trajectories | https://huggingface.co/datasets/LarrisX/halo-nemotron-trajectories]
 draft: false
 ---
 ## Summary

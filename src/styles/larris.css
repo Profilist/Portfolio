@@ -336,6 +336,11 @@ html:has(.larris) { scroll-behavior: smooth; }
 /* A figure sits between stretches of prose, outside .larris-prose so the document styles never reach it. */
 .larris-embed { font-family: var(--font-sans); }
 
+/* Captioned figures are numbered in page order: "Figure N:" before the caption. */
+.larris-post-flow { counter-reset: fig; }
+.larris-fig:has(> figcaption) { counter-increment: fig; }
+.larris-fig > figcaption::before { content: "Figure " counter(fig) ": "; font-weight: 600; color: var(--v-ink); }
+
 /* A phrase with a note behind it: dotted underline, the note on hover, focus or tap. */
 .larris-note {
   cursor: default;
@@ -347,9 +352,15 @@ html:has(.larris) { scroll-behavior: smooth; }
 .larris-note:hover,
 .larris-note[aria-expanded="true"] { text-decoration-color: var(--v-ink-3); }
 
-/* Popovers grow from their anchor: scale 0.95 and fade, 150ms. */
-@keyframes larris-pop-in { from { opacity: 0; transform: scale(0.95); } }
-.larris-pop { animation: larris-pop-in 150ms var(--ease-out); }
+/* Popovers ease in from their anchor (fade, scale 0.95 and an 8px slide toward it, 150ms) and fade back out. */
+@keyframes larris-pop-in { from { opacity: 0; transform: translateY(var(--pop-slide, -0.5rem)) scale(0.95); } }
+@keyframes larris-pop-out { to { opacity: 0; transform: scale(0.95); } }
+.larris-pop { animation: larris-pop-in 150ms ease; }
+.larris-pop[data-side="top"] { --pop-slide: 0.5rem; }
+.larris-pop[data-state="closed"] { animation: larris-pop-out 150ms ease forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .larris-pop { --pop-slide: 0; }
+}
 
 /* Diagram fills the tokens don't have: hatching for time spent waiting. */
 .hatch-faint {

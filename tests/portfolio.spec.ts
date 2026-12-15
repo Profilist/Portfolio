@@ -370,6 +370,10 @@ test("renders the Halo post with every figure mounted and working", async ({ pag
   await expect(figures).toHaveCount(markers.length);
   expect(await figures.evaluateAll((elements) => elements.map((element) => element.getAttribute("data-figure")))).toEqual(markers);
   await expect(page.getByText(/^Unknown figure/)).toHaveCount(0);
+  // Captioned figures are numbered in page order, as on the original writeup.
+  const captions = page.locator(".larris-fig > figcaption");
+  await expect(captions).toHaveCount(18);
+  expect(await captions.first().evaluate((caption) => getComputedStyle(caption, "::before").content)).toContain("Figure");
   const empty = await figures.evaluateAll((elements) =>
     elements.filter((element) => element.getBoundingClientRect().height < 20).map((element) => element.getAttribute("data-figure")),
   );

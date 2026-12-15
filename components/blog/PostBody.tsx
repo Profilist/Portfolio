@@ -19,7 +19,7 @@ export function PostBody({ post, className }: { post: Post; className?: string }
   return (
     <>
       {hasFigures ? (
-        <div ref={ref} id="introduction" className={cn("scroll-mt-24", className)}>
+        <div ref={ref} id="introduction" className={cn("larris-post-flow scroll-mt-24", className)}>
           {post.segments.map((segment, i) => {
             if (segment.kind === "html") {
               return <div key={i} className="larris-prose" dangerouslySetInnerHTML={{ __html: segment.html }} />;

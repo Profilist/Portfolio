@@ -86,7 +86,7 @@ export function DataTable<R>({
   );
 }
 
-/* A figure: the thing, then its caption in small sans, as the studio captions its images. */
+/* A figure: the thing, then its caption in small sans, numbered "Figure N:" in page order (.larris-fig). */
 export function Figure({
   children,
   source,
@@ -97,7 +97,7 @@ export function Figure({
   className?: string;
 }) {
   return (
-    <figure className={cn("my-8 flex flex-col gap-3", className)}>
+    <figure className={cn("larris-fig my-8 flex flex-col gap-3", className)}>
       {children}
       {source && <figcaption className="text-[13px] leading-5 text-ink-3">{source}</figcaption>}
     </figure>
