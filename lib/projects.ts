@@ -55,14 +55,11 @@ export interface ProjectRecord {
   featureOnHome?: boolean;
   /** The label on the home page; defaults to the title in lowercase. */
   homeName?: string;
-  /** Extra classes for the icon, e.g. rounding a logo that fills its tile. */
-  iconClassName?: string;
 }
 
 export interface Project {
   name: string;
   image: string;
-  iconClassName?: string;
   alt: string;
   description: string;
   href: string;
@@ -90,7 +87,6 @@ export const projectCatalog: ProjectRecord[] = [
     href: "/studio/halo-nemotron",
     featureOnHome: true,
     homeName: "SFT optimization",
-    iconClassName: "rounded-2xl",
   },
   {
     title: "Pokestrator",
@@ -314,7 +310,6 @@ export const projects: Project[] = projectCatalog
   .map((project) => ({
     name: project.homeName ?? project.title.toLowerCase(),
     image: project.image,
-    iconClassName: project.iconClassName,
     alt: project.alt,
     description: project.description,
     href: project.href,
