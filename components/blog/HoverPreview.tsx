@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { postEmbeds } from "@/components/blog/embeds";
 import { figureMediaHtml, type Post } from "@/lib/blog";
 import { PREVIEW_HEIGHT as HEIGHT, PREVIEW_WIDTH as WIDTH } from "@/lib/use-hover-preview";
 
@@ -27,15 +28,22 @@ export function HoverPreview({ posts, active, follower }: HoverPreviewProps) {
           className="transition-transform duration-[400ms] ease-in-out"
           style={{ transform: `translateY(${-index * HEIGHT}px)` }}
         >
-          {posts.map((post) => (
-            <div
-              key={post.slug}
-              style={{ height: HEIGHT }}
-              dangerouslySetInnerHTML={{
-                __html: figureMediaHtml(post.preview ?? post.cover ?? "placeholder:16/10", post.title),
-              }}
-            />
-          ))}
+          {posts.map((post, i) => {
+            const Preview = postEmbeds(post.slug)?.preview;
+            return Preview ? (
+              <div key={post.slug} style={{ height: HEIGHT }}>
+                <Preview playing={active === i} />
+              </div>
+            ) : (
+              <div
+                key={post.slug}
+                style={{ height: HEIGHT }}
+                dangerouslySetInnerHTML={{
+                  __html: figureMediaHtml(post.preview ?? post.cover ?? "placeholder:16/10", post.title),
+                }}
+              />
+            );
+          })}
         </div>
       </div>
     </div>

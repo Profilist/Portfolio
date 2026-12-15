@@ -406,9 +406,19 @@ test("renders the Halo post with every figure mounted and working", async ({ pag
   expect(errors).toEqual([]);
 });
 
-test("lists the Halo post in the studio", async ({ page }) => {
+test("lists the Halo post in the studio and plays its own hover card", async ({ page }, testInfo) => {
   await page.goto("/studio");
-  await expect(page.locator('a[href="/studio/halo-nemotron"]')).toContainText("Training Nemotron 3.5 Lightning 4.26x faster on Halo");
+  const link = page.locator('a[href="/studio/halo-nemotron"]');
+  await expect(link).toContainText("Training Nemotron 3.5 Lightning 4.26x faster on Halo");
+
+  // The hover card follows a mouse only; phones never see it.
+  if (testInfo.project.name.startsWith("mobile")) return;
+  const card = page.locator(".larris-thumb .hp");
+  await expect(card).toHaveClass(/hp-paused/);
+  await link.hover();
+  await expect(card).not.toHaveClass(/hp-paused/);
+  await expect(card.locator("svg")).toBeVisible();
+  expect(await card.evaluate((element) => element.getAnimations({ subtree: true }).some((a) => a.playState === "running"))).toBe(true);
 });
 
 for (const viewport of [null, { width: 744, height: 1133 }]) {

@@ -5,6 +5,7 @@ import { MeasureRow } from "./measured";
 import { MEASURES } from "./measures";
 import * as M from "./method-diagrams";
 import { NOTES } from "./notes";
+import { HaloPreview } from "./preview";
 
 /* Training Nemotron 3.5 Lightning 4.26x faster on Halo (content/blog/halo-nemotron.md): its interactive figures,
    ported from the Halo writeup (~/Projects/halo-writeup), and the notes behind phrases in its prose. Names are the
@@ -47,4 +48,5 @@ export const haloNemotron: PostEmbeds = {
     ...measures,
   },
   notes: NOTES,
+  preview: HaloPreview,
 };
